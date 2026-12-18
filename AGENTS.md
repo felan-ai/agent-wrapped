@@ -195,6 +195,7 @@ If the repository name is already taken by something this tool did not create, t
 |---|---|
 | `No coding agent logs found for <year>.` | The supported agents left no logs for that year on this machine. Try `--year` with last year, or stop. |
 | A note such as `could not read its logs` | That agent is left out. Show the note to the person and continue with the rest. |
+| `The number ... was not measured` after it passed before | You ran `collect` again and the counts moved, because this session is being logged too. Use the new numbers. |
 | `Rendering needs Node 22.19 or newer` | Ask before upgrading Node. Do not change the person's Node version on your own. |
 | `Rendering needs ffmpeg` | Ask before installing it. |
 | `HyperFrames did not produce a video` | Read the lines printed under it. The most common cause is no network on the first run. |
