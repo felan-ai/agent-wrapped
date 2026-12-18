@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- The HyperFrames composition. scripts/render.mjs renders it with one person's film object:
+       npx hyperframes render film --variables-file <file> --output out/agent-wrapped.mp4
+     Without variables it shows the sample in sample.js. -->
+<html data-composition-variables='[{"id":"film","type":"string","label":"Film object as JSON","default":""}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="trailer.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+  body { margin: 0; }
+  /* The HyperFrames font resolver reads families from inline styles, not from linked CSS. */
+  .hf-f1 { font-family: "League Gothic"; }
+  .hf-f2 { font-family: "Space Mono"; font-weight: 700; }
+  .hf-f3 { font-family: "Oswald"; font-weight: 700; }
+  .hf-f4 { font-family: "JetBrains Mono"; font-weight: 500; }
+  .hf-f5 { font-family: "JetBrains Mono"; font-weight: 700; }
+  .hf-f6 { font-family: "Playfair Display"; font-weight: 700; font-style: italic; }
+  .hf-f7 { font-family: "Nunito"; font-weight: 700; }
+  .hf-f8 { font-family: "EB Garamond"; font-weight: 500; }
+  .hf-f9 { font-family: "EB Garamond"; font-weight: 500; font-style: italic; }
+  .hf-f10 { font-family: "Lato"; font-weight: 700; }
+  .hf-f11 { font-family: "Montserrat"; font-weight: 800; }
+  .hf-f12 { font-family: "IBM Plex Mono"; font-weight: 700; }
+  .hf-f13 { font-family: "Archivo Black"; }
+  .hf-f14 { font-family: "Inter"; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root" class="tr" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1350" data-fps="30"></div>
+<script src="trailer.js"></script>
+<script src="sample.js"></script>
+<script>
+  const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+  const film = vars.film ? JSON.parse(vars.film) : window.AW_SAMPLE;
+  const root = document.getElementById("root");
+  const built = AWT.buildTrailer(root, film);
+  built.clips.forEach((c) => {
+    const a = document.createElement("audio");
+    a.id = c.id;
+    a.src = c.src;
+    a.dataset.start = c.start.toFixed(3);
+    a.dataset.mediaStart = c.from.toFixed(3);
+    a.dataset.duration = c.len.toFixed(3);
+    a.dataset.volume = c.vol.toFixed(2);
+    root.appendChild(a);
+  });
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = built.tl;
+</script>
+</body>
+</html>

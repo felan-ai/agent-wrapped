@@ -1,0 +1,12 @@
+# Everything built from a person's own logs lands here. Never commit it.
+out/
+
+node_modules/
+.hyperframes/
+.DS_Store
+
+# Design mocks: files built from real local logs, and sound effects under the Pixabay Content License.
+mocks/assets/persona.local.js
+mocks/assets/trailer.local.js
+mocks/out/
+mocks/assets/sfx/

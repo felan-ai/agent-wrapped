@@ -1,0 +1,153 @@
+/* The film: one 1080x1350 frame, one shot grid, six genre kits. */
+.tr { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: var(--text); }
+.tr * { box-sizing: border-box; }
+.tr.kit-heist { --ink: #131210; --paper: #F3EAD7; --ac: #F2B420; --ac2: #E4412B; --disp: "League Gothic"; --text: "Space Mono"; --dw: 400; }
+.tr.kit-thriller { --ink: #050505; --paper: #E9E6E1; --ac: #E3261C; --ac2: #5B0A07; --disp: "Oswald"; --text: "JetBrains Mono"; --dw: 700; }
+.tr.kit-romcom { --ink: #3B1D2A; --paper: #FCF1E7; --ac: #EC4C7F; --ac2: #F5A83B; --disp: "Playfair Display"; --text: "Nunito"; --dw: 700; }
+.tr.kit-documentary { --ink: #16261D; --paper: #F1EADB; --ac: #D2A03D; --ac2: #3F6B4B; --disp: "EB Garamond"; --text: "Lato"; --dw: 500; }
+.tr.kit-scifi { --ink: #050816; --paper: #E8F1FF; --ac: #35E0FF; --ac2: #7C4DFF; --disp: "Montserrat"; --text: "IBM Plex Mono"; --dw: 800; }
+.tr.kit-sports { --ink: #0B1437; --paper: #F7F7F2; --ac: #FF5A1F; --ac2: #1D4ED8; --disp: "Archivo Black"; --text: "Inter"; --dw: 400; }
+
+.tr .d { font-family: var(--disp); font-weight: var(--dw); line-height: 0.88; text-transform: uppercase; }
+.tr.kit-thriller .d { letter-spacing: 0.02em; line-height: 0.98; }
+.tr.kit-romcom .d { font-style: italic; text-transform: none; line-height: 1; }
+.tr.kit-documentary .d { text-transform: none; line-height: 0.98; letter-spacing: -0.01em; }
+.tr.kit-scifi .d { letter-spacing: 0.04em; line-height: 1; }
+.tr.kit-sports .d { font-style: italic; line-height: 0.92; }
+
+/* The address sits in the top bar because feed players draw their controls over the bottom edge. */
+.tr-bar { position: absolute; left: 0; right: 0; height: 84px; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; background: #000; color: #fff; font: 500 27px/1 "JetBrains Mono"; letter-spacing: 0.02em; }
+.tr-bar.top { top: 0; }
+.tr-bar.bot { bottom: 0; justify-content: center; color: #b9b9b9; }
+.tr-bar b { font-weight: 700; }
+.tr.kit-romcom .tr-bar, .tr.kit-documentary .tr-bar { background: var(--ink); }
+
+.tr-stage { position: absolute; left: 0; right: 0; top: 84px; bottom: 84px; overflow: hidden; background: var(--ink); }
+.tr-shot { position: absolute; inset: 0; overflow: hidden; visibility: hidden; background: var(--bg); color: var(--fg); }
+.tr-shot .art { position: absolute; inset: -90px; }
+.tr-shot .cam { position: absolute; inset: 0; padding: 64px; display: flex; flex-direction: column; justify-content: center; }
+
+.s-ink { --bg: var(--ink); --fg: var(--paper); --hi: var(--ac); }
+.s-paper { --bg: var(--paper); --fg: var(--ink); --hi: var(--ac); }
+.kit-heist .s-paper { --hi: var(--ac2); }
+.s-ac { --bg: var(--ac); --fg: var(--ink); --hi: var(--ink); }
+.kit-romcom .s-ac { --fg: var(--paper); --hi: var(--paper); }
+.s-ac2 { --bg: var(--ac2); --fg: var(--paper); --hi: var(--paper); }
+.kit-romcom .s-ac2 { --fg: var(--ink); --hi: var(--ink); }
+.kit-scifi .s-ink { --hi: var(--ac); }
+.kit-sports .s-ink, .kit-sports .s-paper { --hi: var(--ac); }
+.s-agent { --bg: var(--agent); --fg: var(--ink); --hi: var(--ink); }
+
+.kit-heist .art { background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(0, 0, 0, 0.07) 70px 140px); }
+.kit-heist .s-ink .art { background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(255, 255, 255, 0.04) 70px 140px); }
+.kit-thriller .art { background: radial-gradient(58% 42% at 50% 50%, rgba(227, 38, 28, 0.2), transparent 72%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 6px); }
+.kit-romcom .art { background: radial-gradient(circle at 16% 22%, rgba(236, 76, 127, 0.18) 0 130px, transparent 131px), radial-gradient(circle at 86% 30%, rgba(245, 168, 59, 0.24) 0 86px, transparent 87px), radial-gradient(circle at 80% 84%, rgba(236, 76, 127, 0.14) 0 170px, transparent 171px), radial-gradient(circle at 20% 80%, rgba(245, 168, 59, 0.2) 0 64px, transparent 65px); }
+.kit-romcom .s-ac .art, .kit-romcom .s-ac2 .art, .kit-romcom .s-ink .art { background: radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.1) 0 130px, transparent 131px), radial-gradient(circle at 80% 84%, rgba(255, 255, 255, 0.08) 0 170px, transparent 171px); }
+
+.kit-documentary .art { background: repeating-radial-gradient(circle at 80% 22%, transparent 0 116px, rgba(255, 255, 255, 0.05) 116px 120px); }
+.kit-documentary .s-paper .art, .kit-documentary .s-ac .art { background: repeating-radial-gradient(circle at 80% 22%, transparent 0 116px, rgba(22, 38, 29, 0.07) 116px 120px); }
+.kit-scifi .art { background: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 68% 9%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 84% 42%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 31% 61%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 52% 83%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 91% 78%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 7% 72%, #fff 50%, transparent 51%), radial-gradient(60% 34% at 50% 104%, rgba(124, 77, 255, 0.5), transparent 70%), repeating-linear-gradient(90deg, rgba(53, 224, 255, 0.07) 0 2px, transparent 2px 120px); }
+.kit-scifi .s-ac .art, .kit-scifi .s-ac2 .art { background: repeating-linear-gradient(90deg, rgba(5, 8, 22, 0.1) 0 2px, transparent 2px 120px); }
+.kit-sports .art { background: repeating-linear-gradient(-62deg, transparent 0 96px, rgba(255, 255, 255, 0.06) 96px 132px); }
+.kit-sports .s-paper .art { background: repeating-linear-gradient(-62deg, transparent 0 96px, rgba(11, 20, 55, 0.06) 96px 132px); }
+
+.tr .kick { position: absolute; top: 52px; left: 64px; right: 64px; display: flex; justify-content: space-between; font: 700 27px/1 var(--text); letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* Hook */
+.hk-big { font-size: var(--fs); white-space: nowrap; }
+.hk-unit { font: 700 44px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; margin-top: 18px; }
+.hk-words { margin-top: 60px; }
+.hk-words div { font-size: var(--fs); white-space: nowrap; }
+.kit-thriller .hk-big, .kit-thriller .mo-big { text-shadow: -5px 0 rgba(227, 38, 28, 0.75), 5px 0 rgba(60, 160, 255, 0.4); }
+.kit-thriller .hk-words div + div { color: var(--ac); }
+.kit-romcom .hk-unit { margin-top: 36px; }
+.kit-documentary .hk-big, .kit-documentary .mo-big { font-style: italic; }
+.kit-documentary .hk-unit, .kit-documentary .hk-words div:last-child { color: var(--ac); }
+.kit-scifi .hk-big, .kit-scifi .mo-big, .kit-scifi .ti-title { text-shadow: 0 0 46px rgba(53, 224, 255, 0.55); }
+.kit-scifi .sh-hook .hk-big { color: var(--ac); }
+.kit-sports .hk-words div:last-child { color: var(--ac); }
+
+/* Cast */
+.tr .ca-name { font-size: var(--fs); white-space: nowrap; text-transform: none; }
+.ca-role { display: inline-block; align-self: flex-start; font-size: var(--fs); white-space: nowrap; margin-top: 26px; padding: 14px 26px 10px; background: var(--ink); color: var(--agent); }
+.ca-stat { font: 700 37px/1.25 var(--text); margin-top: 34px; }
+.kit-thriller .sh-cast { --bg: var(--ink); --fg: var(--paper); }
+.kit-thriller .ca-role { background: none; padding: 0; }
+.kit-thriller .ca-name::after { content: ""; display: block; width: 180px; height: 6px; margin-top: 30px; background: var(--agent); }
+.kit-romcom .sh-cast { --bg: var(--paper); --fg: var(--ink); }
+.kit-romcom .sh-cast .art { background: radial-gradient(circle at 72% 34%, var(--agent) 0 330px, transparent 331px); opacity: 0.85; }
+.kit-romcom .ca-role { background: none; padding: 0; color: var(--ac); }
+.kit-documentary .ca-name { font-style: italic; }
+.kit-documentary .ca-role { background: none; padding: 0; color: var(--ac2); }
+.kit-documentary .ca-name::after { content: ""; display: block; width: 150px; height: 14px; margin-top: 26px; border-radius: 7px; background: var(--agent); }
+.kit-scifi .ca-name { color: var(--agent); text-shadow: 0 0 40px var(--agent); }
+.kit-scifi .ca-role { background: none; padding: 0; color: var(--paper); }
+.kit-scifi .ca-stat { color: var(--ac); }
+.kit-sports .sh-cast .art::after { content: attr(data-n); position: absolute; right: 120px; top: 50px; font: italic 400 900px/1 "Archivo Black"; color: var(--agent); opacity: 0.3; }
+.kit-sports .ca-role { background: var(--agent); color: var(--ink); }
+
+/* Montage */
+.sh-flash .cam { align-items: center; text-align: center; }
+.mo-big { font-size: var(--fs); white-space: nowrap; }
+.mo-lab { font: 700 46px/1.1 var(--text); letter-spacing: 0.16em; text-transform: uppercase; margin-top: 30px; }
+.mo-iris { position: absolute; left: 50%; top: 50%; width: 1700px; height: 1700px; margin: -850px 0 0 -850px; border-radius: 50%; background: var(--ink); }
+
+/* Hush */
+.sh-hush .cam { align-items: center; text-align: center; }
+.hu-line { font: 700 60px/1.25 var(--text); white-space: nowrap; }
+.hu-line + .hu-line { margin-top: 30px; color: var(--ac); }
+.hu-line span { opacity: 0; }
+.kit-romcom .hu-line { font-family: "Playfair Display"; font-style: italic; line-height: 1.2; }
+.kit-documentary .hu-line { font-family: "EB Garamond"; font-style: italic; font-weight: 500; letter-spacing: -0.01em; }
+
+/* Title */
+.ti-pre { font: 700 29px/1.3 var(--text); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 30px; }
+.ti-title { color: var(--hi); }
+.ti-title .ln { display: block; white-space: nowrap; font-size: var(--fs); }
+.ti-title .ch { display: inline-block; white-space: pre; }
+.ti-rule { width: 240px; height: 7px; margin-top: 40px; background: var(--ac); transform-origin: 0 50%; }
+.ti-tag { font: 700 44px/1.3 var(--text); margin-top: 40px; max-width: 940px; text-wrap: balance; }
+.kit-thriller .ti-title { color: var(--paper); letter-spacing: 0.05em; }
+.kit-thriller .ti-title .ln { transform: scaleY(1.9); transform-origin: 0 0; margin-bottom: calc(var(--fs) * 0.85); }
+.kit-romcom .sh-title .cam { align-items: center; text-align: center; }
+.kit-romcom .ti-rule { display: none; }
+.kit-documentary .ti-title { font-style: italic; color: var(--paper); }
+.kit-scifi .ti-title { color: var(--paper); }
+.kit-scifi .sh-title .cam { align-items: center; text-align: center; }
+.kit-scifi .ti-rule { transform-origin: 50% 50%; }
+.kit-sports .ti-title, .kit-sports .sh-title .ti-rule { color: var(--ink); background-color: transparent; }
+.kit-sports .sh-title .ti-rule { background: var(--ink); }
+
+/* Quotes */
+.qu-stars { display: flex; gap: 12px; color: var(--hi); }
+.qu-stars svg { width: 76px; height: 76px; fill: currentColor; }
+.qu-stars .off { opacity: 0.2; }
+.qu-text { font-size: var(--fs); margin-top: 40px; text-wrap: balance; }
+.qu-by { display: flex; align-items: center; gap: 18px; margin-top: 44px; font: 700 39px/1 var(--text); }
+.qu-by i { width: 24px; height: 24px; border-radius: 50%; background: var(--agent); }
+
+/* End card */
+.sh-end .cam { justify-content: space-between; padding: 56px 64px; }
+.en-top { display: flex; align-items: center; gap: 34px; }
+.en-score { font-size: 230px; color: var(--hi); line-height: 0.8; }
+.en-top .qu-stars svg { width: 50px; height: 50px; }
+.en-top p { margin: 14px 0 0; font: 700 26px/1.3 var(--text); letter-spacing: 0.14em; text-transform: uppercase; }
+.en-title { font-size: var(--fs); white-space: nowrap; }
+.en-sub { font: 700 27px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; margin-top: 16px; }
+.en-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.en-grid div { border: 3px solid var(--fg); padding: 14px 20px 14px; }
+.en-grid b { display: block; font-size: 78px; font-weight: var(--dw); }
+.en-grid span { display: block; margin-top: 8px; font: 700 23px/1 var(--text); letter-spacing: 0.12em; text-transform: uppercase; }
+.en-cta { background: var(--paper); color: var(--ink); padding: 26px 28px 28px; }
+.en-cta .k { font: 700 27px/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; }
+.en-cta .c { margin-top: 16px; font: 700 42px/1.22 "JetBrains Mono"; letter-spacing: -0.02em; }
+.en-cta .c em { font-style: normal; color: var(--ac2); }
+.kit-thriller .en-cta .c em, .kit-romcom .en-cta .c em, .kit-sports .en-cta .c em { color: var(--ac); }
+.kit-documentary .en-cta .c em, .kit-scifi .en-cta .c em { color: var(--ac2); }
+
+/* Effects over the picture */
+.tr-vig { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.4)); }
+.kit-romcom .tr-vig { background: radial-gradient(120% 90% at 50% 50%, transparent 62%, rgba(59, 29, 42, 0.16)); }
+.tr-grain { position: absolute; inset: -240px; z-index: 3; pointer-events: none; opacity: 0.09; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.tr-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: #fff; }
+.kit-thriller .tr-flash, .kit-scifi .tr-flash { background: var(--ac); }

@@ -1,0 +1,12 @@
+{"type":"session","id":"felan-invented","cwd":"/invented/felan-project","timestamp":"2026-02-03T11:00:00Z"}
+{"type":"message","id":"user-1","timestamp":"2026-02-03T11:01:00Z","message":{"role":"user","content":"Make the invented example work."}}
+{"type":"message","id":"user-2","timestamp":"2026-02-03T11:02:00Z","message":{"role":"user","content":[{"type":"text","text":"Test the change"},{"type":"image","data":"invented"},{"type":"text","text":"and report back."}]}}
+{"type":"message","id":"assistant-1","timestamp":"2026-02-03T11:03:00Z","message":{"role":"assistant","responseId":"felan-response-1","usage":{"input":12,"output":6,"cacheRead":24,"cacheWrite":4},"content":[{"type":"toolCall","id":"felan-call-1","name":"read","arguments":{}},{"type":"toolCall","id":"felan-call-2","name":"apply_patch","arguments":{}}]}}
+{"type":"message","id":"assistant-copy","timestamp":"2026-02-03T11:03:00Z","message":{"role":"assistant","responseId":"felan-response-1","usage":{"input":12,"output":6,"cacheRead":24,"cacheWrite":4},"content":[{"type":"toolCall","id":"felan-call-1","name":"read","arguments":{}},{"type":"toolCall","id":"felan-call-2","name":"apply_patch","arguments":{}}]}}
+{"type":"message","id":"result-1","timestamp":"2026-02-03T11:04:00Z","message":{"role":"toolResult","toolCallId":"felan-call-1","toolName":"read","isError":false,"content":[]}}
+{"type":"message","id":"result-2","timestamp":"2026-02-03T11:04:30Z","message":{"role":"toolResult","toolCallId":"felan-call-2","toolName":"apply_patch","isError":true,"content":[]}}
+an invented corrupt record
+{"type":"message","id":"result-3","timestamp":"2026-02-03T11:05:00Z","message":{"role":"toolResult","toolCallId":"felan-call-3","toolName":"bash","isError":false,"content":[]}}
+{"type":"message","id":"assistant-zero","timestamp":"2026-02-03T11:06:00Z","message":{"role":"assistant","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"content":[]}}
+{"type":"message","id":"assistant-aborted","timestamp":"2026-02-03T11:07:00Z","message":{"role":"assistant","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"stopReason":"aborted","content":[]}}
+{"type":"compaction","id":"compact-1","timestamp":"2026-02-03T11:08:00Z","summary":"Another invented summary."}

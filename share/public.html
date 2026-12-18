@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pageTitle}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{baseUrl}}">
+  <meta property="og:type" content="video.other">
+  <meta property="og:title" content="{{pageTitle}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{baseUrl}}">
+  <meta property="og:image" content="{{posterUrl}}">
+  <meta property="og:image:alt" content="{{posterAlt}}">
+  <meta property="og:video" content="{{videoUrl}}">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1080">
+  <meta property="og:video:height" content="1350">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{pageTitle}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{posterUrl}}">
+  <meta name="twitter:image:alt" content="{{posterAlt}}">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111114;
+      --panel: #1a1a1f;
+      --line: #2e2e36;
+      --ink: #ebe8e1;
+      --dim: #a09d95;
+      --accent: #6f9bff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:focus-visible, video:focus-visible, code:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    header, main, footer { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    header { color: var(--dim); font-size: 14px; }
+    main { display: grid; grid-template-columns: minmax(0, 432px) minmax(0, 1fr); gap: 32px; align-items: start; }
+    video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #0b0b0e; border: 1px solid var(--line); border-radius: 12px; }
+    .details { min-width: 0; }
+    .genre { color: var(--accent); margin: 0 0 8px; }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 16px; overflow-wrap: anywhere; }
+    .who, .covers { color: var(--dim); margin: 4px 0; overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 32px 0; }
+    dl div { display: flex; flex-direction: column-reverse; min-width: 0; }
+    dt { color: var(--dim); font-size: 14px; overflow-wrap: anywhere; }
+    dd { margin: 0; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .make { padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    h2 { font-size: 20px; margin: 0 0 8px; }
+    .make p { color: var(--dim); margin: 0 0 16px; }
+    code { display: block; padding: 16px; background: #0b0b0e; border: 1px solid var(--line); border-radius: 8px; font: 14px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
+    .repo { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
+    footer { color: var(--dim); font-size: 14px; }
+    @media (max-width: 767px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      video { max-width: 432px; margin: 0 auto; }
+      header, main, footer { padding: 16px; }
+      .make { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>Agent Wrapped {{year}}</header>
+  <main>
+    <video controls loop muted playsinline preload="metadata" poster="poster.jpg" aria-label="{{videoAlt}}">
+      <source src="agent-wrapped.mp4" type="video/mp4">
+      <a href="agent-wrapped.mp4">Download the trailer</a>
+    </video>
+    <div class="details">
+      <p class="genre">{{genre}}</p>
+      <h1>{{title}}</h1>
+      <p class="who">{{handle}}</p>
+      <p class="covers">{{covers}}</p>
+      <dl aria-label="End card stats">
+        <div><dt>{{card0Label}}</dt><dd>{{card0Big}}</dd></div>
+        <div><dt>{{card1Label}}</dt><dd>{{card1Big}}</dd></div>
+        <div><dt>{{card2Label}}</dt><dd>{{card2Big}}</dd></div>
+        <div><dt>{{card3Label}}</dt><dd>{{card3Big}}</dd></div>
+      </dl>
+      <section class="make" aria-labelledby="make-heading">
+        <h2 id="make-heading">Make yours</h2>
+        <p>Paste this into your coding agent:</p>
+        <code tabindex="0">{{makeLine}}</code>
+        <a class="repo" href="{{repoUrl}}">View Agent Wrapped on GitHub</a>
+      </section>
+    </div>
+  </main>
+  <footer>Counted on its owner's machine from their own coding agent logs. Only the numbers shown here were published.</footer>
+</body>
+</html>

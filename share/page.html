@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share your Agent Wrapped</title>
+<style>
+  :root { color-scheme: dark; --bg: #111114; --panel: #1a1a1f; --control: #222228; --line: #2e2e36; --ink: #ebe8e1; --dim: #a09d95; --accent: #45b784; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  main { max-width: 1180px; margin: auto; padding: 32px 24px 64px; display: grid; grid-template-columns: minmax(0, 432px) minmax(0, 1fr); gap: 36px; align-items: start; }
+  main > *, section { min-width: 0; }
+  h1 { font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 16px; overflow-wrap: anywhere; text-wrap: balance; }
+  h2 { margin: 0 0 8px; font-size: 16px; line-height: 1.5; }
+  p { margin: 0 0 16px; overflow-wrap: anywhere; }
+  .dim, .note { color: var(--dim); }
+  .note { font-size: 13px; }
+  .genre { margin-bottom: 0; }
+  video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: #0b0b0e; border: 1px solid var(--line); border-radius: 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .video-actions { margin-top: 12px; }
+  .panel { margin-top: 24px; padding: 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea, input { width: 100%; font: inherit; background: #0e0e11; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); padding: 12px; }
+  textarea { min-height: 208px; resize: vertical; line-height: 1.5; }
+  .editor-actions { justify-content: space-between; margin-top: 8px; }
+  #count { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 8px 12px; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: var(--control); text-decoration: none; }
+  button { cursor: default; }
+  button:hover:not(:disabled), .button:hover { background: #2b2b33; }
+  button:disabled { color: var(--dim); cursor: not-allowed; }
+  .primary { background: var(--accent); color: #06140d; border-color: var(--accent); font-weight: 600; }
+  .primary:hover:not(:disabled) { background: #55c693; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  a { color: inherit; overflow-wrap: anywhere; }
+  #post-title { margin-top: 20px; }
+  #post-help { margin-bottom: 12px; }
+  #status { min-height: 20px; margin: 12px 0 0; }
+  #host-form { margin-top: 16px; }
+  #host-form .row { margin-top: 8px; }
+  #public-link { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
+  #confirm { margin-top: 12px; }
+  [hidden] { display: none !important; }
+  code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  @media (max-width: 767px) { main { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 16px 48px; } .preview { width: 100%; max-width: 432px; margin: auto; } h1 { font-size: 36px; } textarea, input { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>Agent Wrapped</header>
+<main>
+  <section class="preview" aria-label="Your video">
+    <video id="video" controls loop muted autoplay playsinline aria-label="Your Agent Wrapped trailer"></video>
+    <div class="row video-actions">
+      <a id="download" class="button" download="agent-wrapped.mp4">Download video</a>
+      <button id="reveal" type="button" hidden>Show in folder</button>
+    </div>
+  </section>
+  <section aria-labelledby="title">
+    <p id="genre" class="genre dim"></p>
+    <h1 id="title"></h1>
+    <p id="why" class="dim"></p>
+    <section class="panel" aria-label="Write your post">
+      <label for="post">Your post</label>
+      <textarea id="post" name="post" aria-describedby="count x-note"></textarea>
+      <div class="row editor-actions">
+        <span id="count"></span>
+        <button id="copy-text" type="button">Copy text</button>
+      </div>
+      <p id="x-note" class="note" hidden>X will use the first 280 characters. Other platforms use your full text.</p>
+      <h2 id="post-title">Post it</h2>
+      <p id="post-help" class="note"></p>
+      <div id="platforms" class="row" aria-labelledby="post-title"></div>
+      <p id="link-reason" class="note">Reddit and Hacker News need a public link.</p>
+      <form id="host-form" hidden>
+        <label for="host">Mastodon server name</label>
+        <input id="host" name="host" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="mastodon.social" aria-describedby="host-help">
+        <p id="host-help" class="note">Enter only the server name, without https:// or a path.</p>
+        <div class="row"><button type="submit">Share on Mastodon</button><button id="host-cancel" type="button">Cancel</button></div>
+      </form>
+      <p id="status" class="note" role="status" aria-live="polite" aria-atomic="true"></p>
+      <a id="composer" class="button" target="_blank" rel="noopener noreferrer" hidden>Open composer</a>
+    </section>
+    <section class="panel" aria-labelledby="public-title">
+      <h2 id="public-title">Public link</h2>
+      <div id="published" hidden>
+        <a id="public-link" target="_blank" rel="noopener noreferrer"></a>
+        <div class="row"><button id="copy-link" type="button">Copy link</button></div>
+        <p class="note">This link is public. Anyone can see your video and the numbers in it.</p>
+      </div>
+      <div id="unpublished">
+        <p id="publish-explanation" class="dim"></p>
+        <button id="publish" type="button" hidden>Create public link</button>
+        <div id="confirm" hidden>
+          <p>Make the video and its numbers public on GitHub?</p>
+          <div class="row"><button id="publish-confirm" type="button">Confirm and create public link</button><button id="publish-cancel" type="button">Cancel</button></div>
+        </div>
+      </div>
+      <p id="publish-status" class="note" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+  </section>
+</main>
+<script type="application/json" id="aw-data"><!-- aw-data --></script>
+<script>
+/* aw-functions */
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("aw-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const post = $("post");
+  const status = (text) => { $("status").textContent = text; };
+  let share = data.share;
+  let host = null;
+  try {
+    const saved = localStorage.getItem("aw-mastodon-host");
+    if (saved) host = validateMastodonHost(saved);
+  } catch {}
+  const url = () => share?.url;
+  $("title").textContent = data.film.title.replace(/\|/g, " ");
+  document.title = $("title").textContent + " | Agent Wrapped";
+  $("genre").textContent = `${data.film.year} · ${data.film.kitLabel}`;
+  $("why").textContent = data.film.why;
+  $("video").src = data.video;
+  if (data.poster) $("video").poster = data.poster;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function respectMotion() {
+    $("video").autoplay = !motion.matches;
+    if (motion.matches) $("video").pause();
+  }
+  respectMotion();
+  motion.addEventListener("change", respectMotion);
+  $("download").href = data.video;
+  $("reveal").hidden = !data.helper;
+  $("post-help").textContent = data.helper
+    ? "Each button copies the video file and opens that site's composer with your text filled in. Paste to attach the video."
+    : "Each button opens that site's composer with your text filled in. Drag the video file in to attach it.";
+  post.value = postText(data.film, { url: url() });
+  async function api(route) {
+    const response = await fetch(`/api/${route}`, { method: "POST", headers: { "x-aw-token": data.token } });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Reload the share page and try again.");
+    return result;
+  }
+  async function copy(value, success, source = post) {
+    try { await navigator.clipboard.writeText(value); status(success); }
+    catch {
+      status(source === post ? "Clipboard access is unavailable. Select the text and copy it manually." : "Clipboard access is unavailable. Select the public link and copy it manually.");
+      source.focus();
+      if (source === post) post.select();
+    }
+  }
+  $("copy-text").addEventListener("click", () => copy(post.value, "Text copied."));
+  $("copy-link").addEventListener("click", () => copy(url(), "Public link copied.", $("public-link")));
+  $("reveal").addEventListener("click", async () => {
+    try {
+      const result = await api("reveal");
+      status(result.ok ? "The video is selected in its folder." : result.reason);
+    } catch (error) { status(error.message); }
+  });
+  const buttons = new Map();
+  function refresh() {
+    const count = xLength(post.value);
+    $("count").textContent = `${count} / 280 for X`;
+    $("x-note").hidden = count <= 280;
+    $("link-reason").hidden = Boolean(url());
+    for (const intent of intents(post.value, { url: url(), mastodonHost: host })) {
+      const button = buttons.get(intent.id);
+      button.disabled = intent.needsUrl;
+      if (intent.needsUrl) button.setAttribute("aria-describedby", "link-reason");
+      else button.removeAttribute("aria-describedby");
+    }
+  }
+  async function openIntent(id) {
+    if (id === "mastodon" && !host) {
+      $("host-form").hidden = false;
+      $("host").focus();
+      return;
+    }
+    const intent = intents(post.value, { url: url(), mastodonHost: host }).find((item) => item.id === id);
+    if (!intent.href) return;
+    // Reserve the tab during the click so the clipboard request does not trigger a popup blocker.
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    let copied = false;
+    if (data.helper) {
+      status("Copying the video file to the clipboard.");
+      try { copied = Boolean((await api("copy-video")).ok); } catch {}
+    }
+    if (tab) tab.location.replace(intent.href);
+    $("composer").href = intent.href;
+    $("composer").hidden = Boolean(tab);
+    const key = /Mac|iPhone|iPad/.test(navigator.platform) ? "Cmd+V" : "Ctrl+V";
+    if (copied) status(`Text is filled in. Paste to attach the video. Press ${key}.`);
+    else status(`Text is filled in. Drag the video in from the folder.${data.helper ? "" : ` Video path: ${decodeURIComponent(new URL(data.video, location.href).pathname)}.`}`);
+    if (!tab) status($("status").textContent + " Your browser blocked the tab. Use Open composer.");
+  }
+  for (const intent of intents(post.value)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = intent.label;
+    if (["x", "linkedin"].includes(intent.id)) button.className = "primary";
+    button.addEventListener("click", () => openIntent(intent.id));
+    buttons.set(intent.id, button);
+    $("platforms").append(button);
+  }
+  post.addEventListener("input", refresh);
+  $("host-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      host = validateMastodonHost($("host").value.trim());
+      try { localStorage.setItem("aw-mastodon-host", host); } catch {}
+      $("host-form").hidden = true;
+      refresh();
+      void openIntent("mastodon");
+    } catch (error) { status(error.message); $("host").focus(); }
+  });
+  $("host-cancel").addEventListener("click", () => {
+    $("host-form").hidden = true;
+    buttons.get("mastodon").focus();
+  });
+  function showPublic() {
+    $("published").hidden = !url();
+    $("unpublished").hidden = Boolean(url());
+    if (url()) {
+      $("public-link").href = url();
+      $("public-link").textContent = url();
+    } else if (data.helper) {
+      $("publish-explanation").textContent = `This creates a public repo named agent-wrapped-${data.film.year} on your GitHub and turns on GitHub Pages. Your video and the numbers in it become public.`;
+      $("publish").hidden = false;
+    } else {
+      $("publish-explanation").textContent = "Ask your agent to run node scripts/publish.mjs to create a public link.";
+    }
+    refresh();
+  }
+  $("publish").addEventListener("click", () => {
+    $("confirm").hidden = false;
+    $("publish").hidden = true;
+    $("publish-confirm").focus();
+  });
+  $("publish-cancel").addEventListener("click", () => {
+    $("confirm").hidden = true;
+    $("publish").hidden = false;
+    $("publish").focus();
+  });
+  $("publish-confirm").addEventListener("click", async () => {
+    if ($("publish-confirm").disabled) return;
+    $("publish-confirm").disabled = true;
+    $("publish-cancel").disabled = true;
+    $("publish-status").textContent = "Creating the public repo and enabling GitHub Pages. This may take a few minutes.";
+    try {
+      const result = await api("publish");
+      if (!result.ok) throw new Error(result.error);
+      const oldDefault = postText(data.film, { url: url() });
+      share = { url: result.url };
+      post.value = post.value === oldDefault ? postText(data.film, { url: url() }) : `${post.value}\n${url()}`;
+      $("publish-status").textContent = "Public link created. GitHub Pages may need a minute before it opens.";
+      showPublic();
+      $("public-link").focus();
+    } catch (error) { $("publish-status").textContent = error.message; }
+    finally { $("publish-confirm").disabled = false; $("publish-cancel").disabled = false; }
+  });
+  showPublic();
+})();
+</script>
+</body>
+</html>

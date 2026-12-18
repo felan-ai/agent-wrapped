@@ -1,0 +1,12 @@
+{"type":"session","id":"pi-invented","cwd":"/invented/pi-project","timestamp":"2026-01-02T10:00:00Z"}
+{"type":"message","id":"user-1","timestamp":"2026-01-02T10:01:00Z","message":{"role":"user","content":"Please fix the sample."}}
+{"type":"message","id":"user-2","timestamp":"2026-01-02T10:02:00Z","message":{"role":"user","content":[{"type":"text","text":"Add a test"},{"type":"image","data":"invented"},{"type":"text","text":"for the fix."}]}}
+this is an invented corrupt line
+{"type":"message","id":"assistant-1","timestamp":"2026-01-02T10:03:00Z","message":{"role":"assistant","responseId":"pi-response-1","usage":{"input":10,"output":5,"cacheRead":20,"cacheWrite":3},"content":[{"type":"toolCall","id":"pi-call-1","name":"read","arguments":{}},{"type":"toolCall","id":"pi-call-2","name":"bash","arguments":{}}]}}
+{"type":"message","id":"assistant-copy","timestamp":"2026-01-02T10:03:00Z","message":{"role":"assistant","responseId":"pi-response-1","usage":{"input":10,"output":5,"cacheRead":20,"cacheWrite":3},"content":[{"type":"toolCall","id":"pi-call-1","name":"read","arguments":{}},{"type":"toolCall","id":"pi-call-2","name":"bash","arguments":{}}]}}
+{"type":"message","id":"result-1","timestamp":"2026-01-02T10:04:00Z","message":{"role":"toolResult","toolCallId":"pi-call-1","toolName":"read","isError":false,"content":[]}}
+{"type":"message","id":"result-2","timestamp":"2026-01-02T10:04:30Z","message":{"role":"toolResult","toolCallId":"pi-call-2","toolName":"bash","isError":true,"content":[]}}
+{"type":"message","id":"result-3","timestamp":"2026-01-02T10:05:00Z","message":{"role":"toolResult","toolCallId":"pi-call-3","toolName":"grep","isError":false,"content":[]}}
+{"type":"message","id":"assistant-zero","timestamp":"2026-01-02T10:06:00Z","message":{"role":"assistant","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"content":[]}}
+{"type":"message","id":"assistant-aborted","timestamp":"2026-01-02T10:07:00Z","message":{"role":"assistant","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0},"stopReason":"aborted","content":[]}}
+{"type":"compaction","id":"compact-1","timestamp":"2026-01-02T10:08:00Z","summary":"An invented summary."}

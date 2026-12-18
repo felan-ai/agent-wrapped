@@ -1,0 +1,17 @@
+{
+  "name": "agent-wrapped",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your year with coding agents, as a movie trailer your agent writes.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "test": "node --test",
+    "collect": "node scripts/collect.mjs",
+    "check": "node scripts/check.mjs",
+    "render": "node scripts/render.mjs",
+    "share": "node scripts/share.mjs",
+    "publish-page": "node scripts/publish.mjs"
+  }
+}

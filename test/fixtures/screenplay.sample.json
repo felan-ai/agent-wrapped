@@ -1,0 +1,18 @@
+{
+  "kit": "thriller",
+  "why": "A 3 AM peak hour, 9h 12m left alone, and 94% of sessions with permission checks off.",
+  "hook": { "fact": "tokens", "words": ["One human.", "Three agents.", "Nobody watching."] },
+  "cast": [
+    { "agent": "claude", "role": "The night shift" },
+    { "agent": "codex", "role": "The second opinion" },
+    { "agent": "opencode", "role": "Seen once", "fact": "opencode.sessions" }
+  ],
+  "montage": ["peak_hour", "longest_solo_run", "night_prompts"],
+  "hush": ["9h 12m left alone.", "Nobody checked."],
+  "title": "Unattended",
+  "tagline": "It kept working. They kept sleeping.",
+  "quotes": [
+    { "agent": "claude", "text": "I worked 9h 12m alone. Nobody checked." },
+    { "agent": "opencode", "text": "Nine sessions. Then silence." }
+  ]
+}
