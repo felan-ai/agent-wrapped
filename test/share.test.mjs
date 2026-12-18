@@ -74,7 +74,7 @@ test("every intent encodes the text and all platform URLs have the expected shap
   const publicLink = "https://example.test/wrapped?a=1&b=2";
   const list = intents(text, { url: publicLink, mastodonHost: "Mastodon.Social" });
   assert.deepEqual(list.map(({ id }) => id), ["x", "linkedin", "bluesky", "threads", "mastodon", "reddit", "hn"]);
-  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/", "https://bsky.app/intent/compose", "https://www.threads.net/intent/post", "https://mastodon.social/share", "https://www.reddit.com/submit", "https://news.ycombinator.com/submitlink"];
+  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/", "https://bsky.app/intent/compose", "https://www.threads.com/intent/post", "https://mastodon.social/share", "https://www.reddit.com/submit", "https://news.ycombinator.com/submitlink"];
   for (const [index, item] of list.entries()) {
     const url = new URL(item.href);
     assert.equal(url.origin + url.pathname, origins[index]);

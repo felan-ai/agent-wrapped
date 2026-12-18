@@ -27,6 +27,8 @@ If you are not inside a clone of this repo yet, clone it outside the person's ow
 git clone --depth 1 https://github.com/felan-ai/agent-wrapped ~/agent-wrapped && cd ~/agent-wrapped
 ```
 
+If that folder already holds a clone, run `git -C ~/agent-wrapped pull` and use it.
+
 There is nothing to install. The scripts have no dependencies.
 
 ## Step 1: tell the person what will happen, and ask one question
@@ -85,7 +87,7 @@ Create `out/screenplay.json`. The film has seven parts with fixed lengths. You f
 | `why` | One sentence on why this genre fits. Shown on the share page, not in the video. | 10 to 160 characters |
 | `hook.fact` | The number on the first frame. The most striking fact you have. | A fact id without a dot |
 | `hook.words` | Three short beats that land one per half second. | Exactly 3, each 2 to 18 characters |
-| `cast` | One card per agent, with a role you invent. May include `"human"` once. | 2 or 3 entries. Role 2 to 22 characters |
+| `cast` | Two or three cards, each one agent with a role you invent. May include `"human"` once. | 2 or 3 entries. Role 2 to 22 characters |
 | `cast[].fact` | Optional. The stat line under the role. Defaults to tokens and sessions. | One of that agent's own facts |
 | `montage` | Three numbers that flash by. | Exactly 3 different fact ids without a dot, none equal to `hook.fact` |
 | `hush` | Two quiet lines, typed in silence before the title. | Exactly 2, each 2 to 30 characters |
@@ -93,7 +95,7 @@ Create `out/screenplay.json`. The film has seven parts with fixed lengths. You f
 | `tagline` | The line under the title. | 8 to 64 characters |
 | `quotes` | What two agents say about their human, in the first person. | Exactly 2, each 8 to 64 characters, from two different agents when there are two |
 
-With one agent in the stats, the cast is that agent and `"human"`, and both quotes come from that agent.
+With one agent in the stats, the cast is that agent and `"human"`, and both quotes come from that agent. With more than three, cast the ones that make the best story. The most used agent and the least used one are a good pair.
 
 ### The genres
 
@@ -114,7 +116,7 @@ The premise: the agents made a film about their human, and they review that huma
 
 - Be specific. A line with one of this person's numbers beats a general joke about AI.
 - Find the contrast. 10,631 prompts and 6 thank-yous. Five agents and one session with the fifth.
-- The title should sound like a real film in that genre. Two to four words. A number from the facts can be in it.
+- The title should sound like a real film in that genre. One to four words. A time or a number from the facts often makes it this person's film: "The 7 AM Job" says more than "The Big Job".
 - The hook words are three beats with a turn on the third: "One human. Three agents. Nobody watching."
 - A quote is the agent speaking, dry and short. Match it to the agent's stars. A one star agent was barely used and knows it. A five star agent did the work and has notes.
 - The hush lines are a fact stated plainly, then a second line that changes how the first one reads.
@@ -159,7 +161,8 @@ Tell the person:
 
 - where the video is, and that the page is open
 - the genre, the title, the tagline and the two quotes you wrote
-- that each post button fills in the text and copies the video, so they paste and post
+- that each post button fills in the text and copies the video, so they paste the video in and post
+- if you used `--static`: that the page was not opened, where `out/share.html` is, and that they drag the video into the post
 - that you can change the genre or any line: edit `out/screenplay.json`, then run steps 4 to 6 again
 - that a public link is available if they want one
 

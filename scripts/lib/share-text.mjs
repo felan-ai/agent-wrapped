@@ -38,7 +38,7 @@ export function intents(text, { url, mastodonHost } = {}) {
     { id: "x", label: "X", href: `https://x.com/intent/post?text=${encodeURIComponent(fitX(text))}` },
     { id: "linkedin", label: "LinkedIn", href: `https://www.linkedin.com/feed/?shareActive=true&text=${encoded}` },
     { id: "bluesky", label: "Bluesky", href: `https://bsky.app/intent/compose?text=${encoded}` },
-    { id: "threads", label: "Threads", href: `https://www.threads.net/intent/post?text=${encoded}` },
+    { id: "threads", label: "Threads", href: `https://www.threads.com/intent/post?text=${encoded}` },
     { id: "mastodon", label: "Mastodon", needsHost: !host, href: host ? `https://${host}/share?text=${encoded}` : null },
     { id: "reddit", label: "Reddit", needsUrl: !url, href: url ? `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encoded}` : null },
     { id: "hn", label: "Hacker News", needsUrl: !url, href: url ? `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encoded}` : null },
