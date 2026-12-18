@@ -265,9 +265,9 @@
     const avg = film.quotes.reduce((n, q) => n + q.stars, 0) / film.quotes.length;
     const end = shot("end", K.scheme.end, GRID.end, GRID.total - GRID.end,
       `<div class="en-top"><div class="en-score d">0.0</div><div>${stars(Math.round(avg))}<p>Rated by<br>${film.handle && film.handle.length <= 14 ? esc(film.handle) + "&rsquo;s" : "their"} own agents</p></div></div>
-       <div><div class="en-title d" style="--fs:${fit(name, 170)}px">${esc(name)}</div><div class="en-sub">${esc(film.kitLabel)} &middot; ${esc(film.covers)}</div></div>
+       <div><div class="en-title d" style="--fs:${fit(name, 170)}px">${esc(name)}</div><div class="en-sub">${esc(film.covers)}</div></div>
        <div class="en-grid">${film.card.map((c) => `<div><b class="d">${esc(c.big)}</b><span>${esc(c.label)}</span></div>`).join("")}</div>
-       <div class="en-cta"><div class="k">What genre was your year? Tell your agent:</div><div class="c">make my agent wrapped<br><em>${esc(film.repo)}</em></div></div>`);
+       <div class="en-cta"><div class="k">What would your agents say? Tell them:</div><div class="c">make my agent wrapped<br><em>${esc(film.repo)}</em></div></div>`);
     cutTo(prev, end, GRID.end);
     cue(GRID.end, K.sfx.hit, 0.7);
     impact(GRID.end, 0.5);

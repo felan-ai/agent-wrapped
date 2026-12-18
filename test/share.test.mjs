@@ -10,13 +10,13 @@ import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { ROOT } from "../scripts/lib/catalog.mjs";
-import { postText, intents, xLength, fitX, validateMastodonHost } from "../scripts/lib/share-text.mjs";
+import { postText, intents, xLength, fitX } from "../scripts/lib/share-text.mjs";
 import { loadShareData, renderSharePage, startShareServer } from "../scripts/lib/share-server.mjs";
 import { main, parseArgs } from "../scripts/share.mjs";
 
 const sample = JSON.parse(await fs.readFile(new URL("./fixtures/film.sample.json", import.meta.url), "utf8"));
 const exec = promisify(execFile);
-const expected = 'My 2026 with coding agents, as a thriller trailer: "Unattended".\n\n41.3B tokens. 287 active days. 3 AM peak hour.\n\nWhat genre was your year? https://github.com/felan-ai/agent-wrapped';
+const expected = 'My coding agents made a trailer about my 2026: "Unattended".\n\n41.3B tokens. 287 active days. 3 AM peak hour.\n\nWhat would your agents say about you? https://github.com/felan-ai/agent-wrapped';
 
 async function fixture(t, film = sample) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aw-share-test-"));
@@ -63,7 +63,7 @@ test("X text stays within 280 with long titles and counts each URL as 23", () =>
   const text = postText({ ...sample, title: "A very long title ".repeat(100) }, { url: "https://example.test/" + "a".repeat(500) });
   assert.ok(xLength(text) <= 280);
   assert.match(text, /41\.3B tokens\. 287 active days\. 3 AM peak hour\./);
-  assert.match(text, /What genre was your year\?/);
+  assert.match(text, /What would your agents say about you\?/);
   assert.equal(xLength("https://x.test " + "https://example.test/" + "a".repeat(500)), 47);
   assert.equal(xLength(fitX("a".repeat(300))), 280);
   assert.ok(xLength(new URL(intents("a".repeat(500))[0].href).searchParams.get("text")) <= 280);
@@ -72,34 +72,27 @@ test("X text stays within 280 with long titles and counts each URL as 23", () =>
 test("every intent encodes the text and all platform URLs have the expected shape", () => {
   const text = 'One & two? #three\n"four"';
   const publicLink = "https://example.test/wrapped?a=1&b=2";
-  const list = intents(text, { url: publicLink, mastodonHost: "Mastodon.Social" });
-  assert.deepEqual(list.map(({ id }) => id), ["x", "linkedin", "bluesky", "threads", "mastodon", "reddit", "hn"]);
-  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/", "https://bsky.app/intent/compose", "https://www.threads.com/intent/post", "https://mastodon.social/share", "https://www.reddit.com/submit", "https://news.ycombinator.com/submitlink"];
+  const list = intents(text, { url: publicLink });
+  assert.deepEqual(list.map(({ id }) => id), ["x", "linkedin", "reddit", "hn"]);
+  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/", "https://www.reddit.com/submit", "https://news.ycombinator.com/submitlink"];
   for (const [index, item] of list.entries()) {
     const url = new URL(item.href);
     assert.equal(url.origin + url.pathname, origins[index]);
     assert.equal(url.searchParams.get(item.id === "reddit" ? "title" : item.id === "hn" ? "t" : "text"), text);
-    assert.equal(item.needsHost, false);
     assert.equal(item.needsUrl, false);
   }
   assert.equal(new URL(list[1].href).searchParams.get("shareActive"), "true");
-  assert.equal(new URL(list[5].href).searchParams.get("url"), publicLink);
-  assert.equal(new URL(list[6].href).searchParams.get("u"), publicLink);
+  assert.equal(new URL(list[2].href).searchParams.get("url"), publicLink);
+  assert.equal(new URL(list[3].href).searchParams.get("u"), publicLink);
   assert.ok(list[0].href.includes(encodeURIComponent(text)));
 });
 
-test("missing links and Mastodon servers have explicit requirements", () => {
+test("Reddit and Hacker News need a public link", () => {
   const list = intents("post");
   for (const id of ["reddit", "hn"]) {
     assert.equal(list.find((item) => item.id === id).href, null);
     assert.equal(list.find((item) => item.id === id).needsUrl, true);
   }
-  assert.equal(list.find((item) => item.id === "mastodon").href, null);
-  assert.equal(list.find((item) => item.id === "mastodon").needsHost, true);
-  for (const host of ["https://mastodon.social", "evil.test/path", "a.test:8080", "name@evil.test", "a.test?x=1", "a..test", "-bad.test", "localhost", "a.test\n"]) {
-    assert.throws(() => intents("post", { mastodonHost: host }), /bare Mastodon server name/);
-  }
-  assert.equal(validateMastodonHost("social.example.test"), "social.example.test");
 });
 
 test("GET page embeds safe JSON and a self-contained accessible UI", async (t) => {
@@ -394,7 +387,7 @@ test("CLI default falls back to the static page when its child cannot start", as
   assert.ok(messages.some((text) => text.includes("Using share.html from disk")));
 });
 
-function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = true, reducedMotion = false, blockedTab = false, savedHost, publishError } = {}) {
+function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = true, reducedMotion = false, blockedTab = false, publishError } = {}) {
   const data = { film: sample, video: helper ? "video.mp4" : "agent-wrapped.mp4", poster: null, share, token: "fake-token", helper };
   const html = renderSharePage(data);
   class Element {
@@ -417,11 +410,9 @@ function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = 
   const requests = [];
   const opened = [];
   const copied = [];
-  const storage = new Map(savedHost ? [["aw-mastodon-host", savedHost]] : []);
   const context = {
     document: { getElementById: (id) => elements.get(id), createElement: () => new Element() },
     matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
-    localStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     navigator: { platform: "MacIntel", clipboard: { writeText: async (text) => {
       if (!textCopyOk) throw new Error("Clipboard denied.");
       copied.push(text);
@@ -439,14 +430,12 @@ function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = 
   };
   vm.runInNewContext(html.match(/<script>\n([^]*?)<\/script>/)[1], context);
   const button = (label) => elements.get("platforms").children.find((item) => item.textContent === label);
-  return { get: (id) => elements.get(id), button, requests, opened, copied, storage };
+  return { get: (id) => elements.get(id), button, requests, opened, copied };
 }
 
-test("page prefill, edits, clipboard, social order and reduced motion work without a real browser", async () => {
-  const page = pageHarness({ reducedMotion: true });
+test("page prefill, edits, clipboard and social order work without a real browser", async () => {
+  const page = pageHarness();
   assert.equal(page.get("post").value, expected);
-  assert.equal(page.get("video").autoplay, false);
-  assert.equal(page.get("video").paused, true);
   assert.deepEqual(page.get("platforms").children.map((button) => button.textContent).slice(0, 2), ["X", "LinkedIn"]);
   assert.equal(page.button("Reddit").disabled, true);
   page.get("post").value = "Edited post & a question?";
@@ -470,25 +459,6 @@ test("page copy failure, static mode and blocked popups keep a manual route", as
   assert.match(page.get("status").textContent, /\/synthetic\/output\/agent-wrapped\.mp4/);
   assert.equal(page.get("composer").hidden, false);
   assert.match(page.get("publish-explanation").textContent, /node scripts\/publish\.mjs/);
-});
-
-test("Mastodon asks once, validates the host, and remembers it", async () => {
-  const page = pageHarness();
-  await page.button("Mastodon").fire("click");
-  assert.equal(page.get("host-form").hidden, false);
-  page.get("host").value = "https://bad.test/path";
-  await page.get("host-form").fire("submit");
-  assert.match(page.get("status").textContent, /bare Mastodon server name/);
-  assert.equal(page.requests.length, 0);
-  page.get("host").value = "mastodon.social";
-  await page.get("host-form").fire("submit");
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(page.storage.get("aw-mastodon-host"), "mastodon.social");
-  assert.equal(new URL(page.opened[1]).hostname, "mastodon.social");
-  const remembered = pageHarness({ savedHost: "mastodon.social" });
-  await remembered.button("Mastodon").fire("click");
-  assert.equal(remembered.get("host-form").hidden, true);
-  assert.equal(new URL(remembered.opened[1]).hostname, "mastodon.social");
 });
 
 test("public link needs a second confirming click and enables link-only platforms", async () => {
@@ -537,4 +507,10 @@ test("publication preserves an edited post and reveal uses only the helper", asy
   await page.get("publish-confirm").fire("click");
   assert.equal(page.get("post").value, "My edited post.\nhttps://example.test/public/");
   assert.deepEqual(page.requests, ["/api/reveal", "/api/publish"]);
+});
+
+test("the video waits for the person to press play, and plays with sound", async () => {
+  const tag = (await fs.readFile(path.join(ROOT, "share", "page.html"), "utf8")).match(/<video[^>]*>/)[0];
+  assert.doesNotMatch(tag, /autoplay|muted/);
+  assert.match(tag, /controls/);
 });

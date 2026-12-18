@@ -103,7 +103,7 @@ test("the public page has all preview tags and absolute URLs", (t) => {
   const expected = {
     "og:type": "video.other",
     "og:title": "Unattended | Agent Wrapped 2026",
-    "og:description": "Thriller. 41.3B tokens, 287 active days, 3 AM peak hour, 3 agents.",
+    "og:description": "A year with coding agents. 41.3B tokens, 287 active days, 3 AM peak hour, 3 agents.",
     "og:url": BASE,
     "og:image": BASE + "poster.jpg",
     "og:video": BASE + "agent-wrapped.mp4",
@@ -112,7 +112,7 @@ test("the public page has all preview tags and absolute URLs", (t) => {
     "og:video:height": "1350",
     "twitter:card": "summary_large_image",
     "twitter:title": "Unattended | Agent Wrapped 2026",
-    "twitter:description": "Thriller. 41.3B tokens, 287 active days, 3 AM peak hour, 3 agents.",
+    "twitter:description": "A year with coding agents. 41.3B tokens, 287 active days, 3 AM peak hour, 3 agents.",
     "twitter:image": BASE + "poster.jpg",
   };
   for (const [name, content] of Object.entries(expected)) {
@@ -120,7 +120,7 @@ test("the public page has all preview tags and absolute URLs", (t) => {
     assert.ok(html.includes(`<meta ${attribute}="${name}" content="${content}">`), name);
   }
   assert.ok(html.includes(`<link rel="canonical" href="${BASE}">`));
-  assert.ok(html.includes('<meta name="description" content="Thriller.'));
+  assert.ok(html.includes('<meta name="description" content="A year with coding agents.'));
   assert.ok(html.includes('<video controls loop muted playsinline preload="metadata"'));
   assert.ok(html.includes('aspect-ratio: 4 / 5'));
   // The player loads its files relative to the page, so the page also works from disk and on a custom domain.
@@ -153,7 +153,8 @@ test("every inserted value is escaped and title pipes become spaces", (t) => {
   const title = "Night &lt;shift&gt; &amp; &quot;sleep&quot;";
   assert.ok(html.includes(`<h1>${title}</h1>`));
   assert.equal((html.match(/Night &lt;shift&gt; &amp; &quot;sleep&quot;/g) || []).length, 7);
-  assert.ok(html.includes('&lt;img src=x onerror=&quot;bad()&quot;&gt;'));
+  // The genre is the tool's own vocabulary and never reaches the public page.
+  assert.ok(!html.includes("onerror"));
   assert.ok(html.includes('&lt;script&gt;alert(&quot;bad&quot;)&lt;/script&gt;'));
   assert.ok(html.includes("A &amp; B"));
   assert.ok(html.includes("&lt;1 &amp; &quot;2&quot;&gt;"));

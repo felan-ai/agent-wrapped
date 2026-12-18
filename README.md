@@ -8,7 +8,7 @@ Paste this into Claude Code, Codex, opencode, pi or Felan:
 Read https://github.com/felan-ai/agent-wrapped and make my Agent Wrapped.
 ```
 
-Your agent counts your year from the logs on your machine, picks a genre, writes the trailer, renders it, and opens a page where you can post it.
+Your agent counts your year from the logs on your machine, writes a trailer about it in which your agents review you, renders it, and opens a page where you can post it.
 
 ![Six trailers in six genres, with their titles and one review each](docs/genres.jpg)
 
@@ -83,7 +83,7 @@ Known limits: only macOS has been tested. Agents that do not log token usage sho
 
 ## Sharing
 
-`scripts/share.mjs` opens a local page with the video, an editable post, and buttons for X, LinkedIn, Bluesky, Threads and Mastodon. No site lets a link attach a video, so each button copies the video file to your clipboard and opens that site's composer with the text filled in. You paste the video in, or drag it from its folder, and post.
+`scripts/share.mjs` opens a local page with the video, an editable post, and buttons for X and LinkedIn. No site lets a link attach a video, so each button copies the video file to your clipboard and opens that site's composer with the text filled in. You paste the video in, or drag it from its folder, and post.
 
 A public link is optional. `scripts/publish.mjs` creates a repository named `agent-wrapped-<year>` on your own GitHub account and serves it with GitHub Pages, so the link is `https://<you>.github.io/agent-wrapped-<year>/`. It needs the [GitHub CLI](https://cli.github.com). The video and the four numbers on its end card become public. With a link, the Reddit and Hacker News buttons work too.
 

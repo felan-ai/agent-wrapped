@@ -20,7 +20,6 @@ export async function main(args = process.argv.slice(2), { publish: publishSite 
         "It creates the repository or replaces its main branch if this tool made it.",
         "Public files: index.html, agent-wrapped.mp4, poster.jpg when present, .nojekyll and README.md.",
         `Title: ${film.title.replace(/\|/g, " ")}`,
-        `Genre: ${film.kitLabel}`,
         ...(film.handle ? [`Handle: ${film.handle}`] : []),
         ...(film.covers ? [`Date range: ${film.covers}`] : []),
         ...film.card.map((item) => `${item.big} ${item.label}`),
