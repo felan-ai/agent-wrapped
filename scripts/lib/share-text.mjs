@@ -16,21 +16,18 @@ export function fitX(text, limit = 280) {
   return result.trimEnd() + "…";
 }
 
-export function postText(film, { url } = {}) {
+export function postText(film) {
   const title = film.title.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
   const stats = film.card.slice(0, 3).map(({ big, label }) => `${big} ${label}.`).join(" ");
-  const make = (name) => `My coding agents made a trailer about my ${film.year}: "${name}".\n\n${stats}\n\nWhat would your agents say about you? https://${film.repo}${url ? `\n${url}` : ""}`;
+  const make = (name) => `My coding agents made a trailer about my ${film.year}: "${name}".\n\n${stats}\n\nWhat would your agents say about you? https://${film.repo}`;
   const budget = Math.max(0, 280 - xLength(make("")));
   return fitX(make(xLength(title) > budget ? fitX(title, budget) : title));
 }
 
-export function intents(text, { url } = {}) {
-  const encoded = encodeURIComponent(text);
+export function intents(text) {
   return [
-    { id: "x", label: "X", needsUrl: false, href: `https://x.com/intent/post?text=${encodeURIComponent(fitX(text))}` },
-    { id: "linkedin", label: "LinkedIn", needsUrl: false, href: `https://www.linkedin.com/feed/?shareActive=true&text=${encoded}` },
-    { id: "reddit", label: "Reddit", needsUrl: !url, href: url ? `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encoded}` : null },
-    { id: "hn", label: "Hacker News", needsUrl: !url, href: url ? `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encoded}` : null },
+    { id: "x", label: "X", href: `https://x.com/intent/post?text=${encodeURIComponent(fitX(text))}` },
+    { id: "linkedin", label: "LinkedIn", href: `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}` },
   ];
 }
 

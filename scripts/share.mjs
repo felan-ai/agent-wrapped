@@ -37,13 +37,7 @@ export async function main(args = process.argv.slice(2), { run = runCommand, pla
   let target = pathToFileURL(staticFile).href;
   if (!options.static) {
     if (options.foreground) {
-      let publish;
-      try {
-        ({ publish } = await import("./lib/publish.mjs"));
-      } catch (error) {
-        publish = async () => { throw new Error(`scripts/lib/publish.mjs could not be loaded. Ask your agent to finish installing the publish command. ${error.code || ""}`.trim()); };
-      }
-      const helper = await startShareServer({ outDir: options.outDir, publish, run, platform });
+      const helper = await startShareServer({ outDir: options.outDir, run, platform });
       try {
         if (process.env.AW_SHARE_READY) {
           await fsp.writeFile(process.env.AW_SHARE_READY, JSON.stringify({ url: helper.url }), { mode: 0o600 });

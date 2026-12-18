@@ -38,26 +38,16 @@
   .primary:hover:not(:disabled) { background: #55c693; }
   .brand { min-width: 128px; min-height: 48px; padding: 8px 18px; gap: 10px; border-radius: 999px; font-weight: 600; color: #fff; }
   .brand::before { content: ""; width: 20px; height: 20px; flex: none; background: center / contain no-repeat; }
-  .brand:disabled { color: #fff; opacity: 0.4; }
   .brand-x { background: #000; border-color: #3a3a42; }
   .brand-x::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27white%27%3E%3Cpath%20d%3D%27M18.901%201.153h3.68l-8.04%209.19L24%2022.846h-7.406l-5.8-7.584-6.638%207.584H.474l8.6-9.83L0%201.154h7.594l5.243%206.932ZM17.61%2020.644h2.039L6.486%203.24H4.298Z%27%2F%3E%3C%2Fsvg%3E"); width: 17px; height: 17px; }
   .brand-x:hover:not(:disabled) { background: #16181c; }
   .brand-linkedin { background: #0a66c2; border-color: #0a66c2; }
   .brand-linkedin::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27white%27%3E%3Cpath%20d%3D%27M20.447%2020.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853%200-2.136%201.445-2.136%202.939v5.667H9.351V9h3.414v1.561h.046c.477-.9%201.637-1.85%203.37-1.85%203.601%200%204.267%202.37%204.267%205.455v6.286zM5.337%207.433c-1.144%200-2.063-.926-2.063-2.065%200-1.138.92-2.063%202.063-2.063%201.14%200%202.064.925%202.064%202.063%200%201.139-.925%202.065-2.064%202.065zm1.782%2013.019H3.555V9h3.564v11.452z%27%2F%3E%3C%2Fsvg%3E"); }
   .brand-linkedin:hover:not(:disabled) { background: #004182; }
-  .brand-reddit { background: #ff4500; border-color: #ff4500; }
-  .brand-reddit::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27white%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2714.5%27%20rx%3D%278.5%27%20ry%3D%276%27%2F%3E%3Ccircle%20cx%3D%273.6%27%20cy%3D%2711.2%27%20r%3D%272.3%27%2F%3E%3Ccircle%20cx%3D%2720.4%27%20cy%3D%2711.2%27%20r%3D%272.3%27%2F%3E%3Ccircle%20cx%3D%2718.2%27%20cy%3D%273.6%27%20r%3D%271.9%27%2F%3E%3Cpath%20d%3D%27M11.4%209%2012.8%202.6l5.6%201.2-.3%201.3-4.3-.9-1.1%205z%27%2F%3E%3Ccircle%20cx%3D%278.6%27%20cy%3D%2713.6%27%20r%3D%271.5%27%20fill%3D%27%23FF4500%27%2F%3E%3Ccircle%20cx%3D%2715.4%27%20cy%3D%2713.6%27%20r%3D%271.5%27%20fill%3D%27%23FF4500%27%2F%3E%3Cpath%20d%3D%27M8.6%2017.1c2%201.5%204.8%201.5%206.8%200%27%20fill%3D%27none%27%20stroke%3D%27%23FF4500%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E"); }
-  .brand-reddit:hover:not(:disabled) { background: #d93a00; }
-  .brand-hn { background: #ff6600; border-color: #ff6600; }
-  .brand-hn::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27white%27%3E%3Cpath%20d%3D%27M6.951%205.896l4.112%207.708v5.064h1.583v-4.972l4.148-7.799h-1.749l-2.457%204.875c-.372.745-.688%201.434-.688%201.434s-.297-.708-.651-1.434L8.831%205.896h-1.88z%27%2F%3E%3C%2Fsvg%3E"); }
-  .brand-hn:hover:not(:disabled) { background: #e05a00; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   a { color: inherit; overflow-wrap: anywhere; }
   #post-help { margin: 12px 0 0; text-wrap: balance; }
-  #link-reason { margin: 4px 0 0; }
   #status { min-height: 20px; margin: 12px 0 0; }
-  #public-link { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; }
-  #confirm { margin-top: 12px; }
   [hidden] { display: none !important; }
   code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
   @media (max-width: 767px) { main { padding: 20px 16px 48px; } h1 { font-size: 30px; } textarea, input { font-size: 16px; } }
@@ -75,7 +65,6 @@
     <h2 id="post-title">Share it</h2>
     <div id="platforms" class="row" aria-labelledby="post-title"></div>
     <p id="post-help" class="note"></p>
-    <p id="link-reason" class="note">Reddit and Hacker News need a public link.</p>
     <p id="status" class="note" role="status" aria-live="polite" aria-atomic="true"></p>
     <a id="composer" class="button" target="_blank" rel="noopener noreferrer" hidden>Open composer</a>
     <div class="row video-actions">
@@ -92,23 +81,6 @@
     </div>
     <p id="x-note" class="note" hidden>X will use the first 280 characters. LinkedIn uses your full text.</p>
   </section>
-  <section class="panel" aria-labelledby="public-title">
-      <h2 id="public-title">Public link</h2>
-      <div id="published" hidden>
-        <a id="public-link" target="_blank" rel="noopener noreferrer"></a>
-        <div class="row"><button id="copy-link" type="button">Copy link</button></div>
-        <p class="note">This link is public. Anyone can see your video and the numbers in it.</p>
-      </div>
-      <div id="unpublished">
-        <p id="publish-explanation" class="dim"></p>
-        <button id="publish" type="button" hidden>Create public link</button>
-        <div id="confirm" hidden>
-          <p>Make the video and its numbers public on GitHub?</p>
-          <div class="row"><button id="publish-confirm" type="button">Confirm and create public link</button><button id="publish-cancel" type="button">Cancel</button></div>
-        </div>
-      </div>
-    <p id="publish-status" class="note" role="status" aria-live="polite" aria-atomic="true"></p>
-  </section>
 </main>
 <script type="application/json" id="aw-data"><!-- aw-data --></script>
 <script>
@@ -119,8 +91,6 @@
   const $ = (id) => document.getElementById(id);
   const post = $("post");
   const status = (text) => { $("status").textContent = text; };
-  let share = data.share;
-  const url = () => share?.url;
   $("title").textContent = data.film.title.replace(/\|/g, " ");
   document.title = $("title").textContent + " | Agent Wrapped";
   $("genre").textContent = `Agent Wrapped ${data.film.year}`;
@@ -132,45 +102,34 @@
   $("post-help").textContent = data.helper
     ? "A button copies the video file and opens the composer with your text filled in. Paste to attach the video."
     : "A button opens the composer with your text filled in. Drag the video file in to attach it.";
-  post.value = postText(data.film, { url: url() });
+  post.value = postText(data.film);
   async function api(route) {
     const response = await fetch(`/api/${route}`, { method: "POST", headers: { "x-aw-token": data.token } });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Reload the share page and try again.");
     return result;
   }
-  async function copy(value, success, source = post) {
-    try { await navigator.clipboard.writeText(value); status(success); }
+  $("copy-text").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(post.value); status("Text copied."); }
     catch {
-      status(source === post ? "Clipboard access is unavailable. Select the text and copy it manually." : "Clipboard access is unavailable. Select the public link and copy it manually.");
-      source.focus();
-      if (source === post) post.select();
+      status("Clipboard access is unavailable. Select the text and copy it manually.");
+      post.focus();
+      post.select();
     }
-  }
-  $("copy-text").addEventListener("click", () => copy(post.value, "Text copied."));
-  $("copy-link").addEventListener("click", () => copy(url(), "Public link copied.", $("public-link")));
+  });
   $("reveal").addEventListener("click", async () => {
     try {
       const result = await api("reveal");
       status(result.ok ? "The video is selected in its folder." : result.reason);
     } catch (error) { status(error.message); }
   });
-  const buttons = new Map();
   function refresh() {
     const count = xLength(post.value);
     $("count").textContent = `${count} / 280 for X`;
     $("x-note").hidden = count <= 280;
-    $("link-reason").hidden = Boolean(url());
-    for (const intent of intents(post.value, { url: url() })) {
-      const button = buttons.get(intent.id);
-      button.disabled = intent.needsUrl;
-      if (intent.needsUrl) button.setAttribute("aria-describedby", "link-reason");
-      else button.removeAttribute("aria-describedby");
-    }
   }
   async function openIntent(id) {
-    const intent = intents(post.value, { url: url() }).find((item) => item.id === id);
-    if (!intent.href) return;
+    const intent = intents(post.value).find((item) => item.id === id);
     // Reserve the tab during the click so the clipboard request does not trigger a popup blocker.
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
@@ -193,52 +152,10 @@
     button.textContent = intent.label;
     button.className = `brand brand-${intent.id}`;
     button.addEventListener("click", () => openIntent(intent.id));
-    buttons.set(intent.id, button);
     $("platforms").append(button);
   }
   post.addEventListener("input", refresh);
-  function showPublic() {
-    $("published").hidden = !url();
-    $("unpublished").hidden = Boolean(url());
-    if (url()) {
-      $("public-link").href = url();
-      $("public-link").textContent = url();
-    } else if (data.helper) {
-      $("publish-explanation").textContent = `This creates a public repo named agent-wrapped-${data.film.year} on your GitHub and turns on GitHub Pages. Your video and the numbers in it become public.`;
-      $("publish").hidden = false;
-    } else {
-      $("publish-explanation").textContent = "Ask your agent to run node scripts/publish.mjs to create a public link.";
-    }
-    refresh();
-  }
-  $("publish").addEventListener("click", () => {
-    $("confirm").hidden = false;
-    $("publish").hidden = true;
-    $("publish-confirm").focus();
-  });
-  $("publish-cancel").addEventListener("click", () => {
-    $("confirm").hidden = true;
-    $("publish").hidden = false;
-    $("publish").focus();
-  });
-  $("publish-confirm").addEventListener("click", async () => {
-    if ($("publish-confirm").disabled) return;
-    $("publish-confirm").disabled = true;
-    $("publish-cancel").disabled = true;
-    $("publish-status").textContent = "Creating the public repo and enabling GitHub Pages. This may take a few minutes.";
-    try {
-      const result = await api("publish");
-      if (!result.ok) throw new Error(result.error);
-      const oldDefault = postText(data.film, { url: url() });
-      share = { url: result.url };
-      post.value = post.value === oldDefault ? postText(data.film, { url: url() }) : `${post.value}\n${url()}`;
-      $("publish-status").textContent = "Public link created. GitHub Pages may need a minute before it opens.";
-      showPublic();
-      $("public-link").focus();
-    } catch (error) { $("publish-status").textContent = error.message; }
-    finally { $("publish-confirm").disabled = false; $("publish-cancel").disabled = false; }
-  });
-  showPublic();
+  refresh();
 })();
 </script>
 </body>

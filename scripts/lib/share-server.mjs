@@ -14,27 +14,9 @@ import { shareTextScript } from "./share-text.mjs";
 const exec = promisify(execFile);
 export const runCommand = (command, args) => exec(command, args, { timeout: 30000, maxBuffer: 1024 * 1024 });
 
-function publicUrl(value) {
-  if (typeof value !== "string") throw new Error("The public link is missing. Run node scripts/publish.mjs again.");
-  let url;
-  try { url = new URL(value); } catch {}
-  if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("The public link must be an HTTP or HTTPS URL. Run node scripts/publish.mjs again.");
-  }
-  return value;
-}
-
 function readContract(file, message) {
   try { return readJson(file); }
   catch { throw new Error(message); }
-}
-
-export function readShare(outDir) {
-  const file = path.join(outDir, "share.json");
-  if (!fs.existsSync(file)) return null;
-  const share = readContract(file, "Could not read share.json. Run node scripts/publish.mjs again.");
-  if (!share || typeof share !== "object") throw new Error("Invalid share.json. Run node scripts/publish.mjs again.");
-  return { url: publicUrl(share.url), repo: share.repo, published_at: share.published_at };
 }
 
 export function loadShareData(outDir) {
@@ -57,7 +39,7 @@ export function loadShareData(outDir) {
   }
   return {
     film, video: "agent-wrapped.mp4", poster: fs.existsSync(path.join(outDir, "poster.jpg")) ? "poster.jpg" : null,
-    share: readShare(outDir), token: null, helper: false,
+    token: null, helper: false,
   };
 }
 
@@ -100,14 +82,13 @@ async function revealVideo(video, run, platform) {
   else throw new Error("Open the output folder to find agent-wrapped.mp4.");
 }
 
-export async function startShareServer({ outDir, port = 0, publish, run = runCommand, platform = process.platform, idleMs = 3600000 }) {
+export async function startShareServer({ outDir, port = 0, run = runCommand, platform = process.platform, idleMs = 3600000 }) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("Choose a port between 0 and 65535.");
   if (!Number.isFinite(idleMs) || idleMs <= 0) throw new Error("Choose a positive helper idle timeout.");
   outDir = path.resolve(outDir);
   const data = loadShareData(outDir);
   const video = path.join(outDir, "agent-wrapped.mp4");
   const token = randomBytes(32).toString("hex");
-  let publishing = false;
   let timer;
   let url;
   let boundPort;
@@ -138,12 +119,10 @@ export async function startShareServer({ outDir, port = 0, publish, run = runCom
     }
     try {
       if (req.method === "GET" && req.url === "/") {
-        data.share = readShare(outDir) || data.share;
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
         res.end(renderSharePage({ ...data, video: "video.mp4", token, helper: true }));
       } else if (req.method === "GET" && req.url === "/api/state") {
-        data.share = readShare(outDir) || data.share;
-        json(res, 200, { share: data.share, helper: true });
+        json(res, 200, { helper: true });
       } else if (req.method === "GET" && ["/video.mp4", "/poster.jpg"].includes(req.url)) {
         const file = req.url === "/video.mp4" ? video : path.join(outDir, "poster.jpg");
         let stat;
@@ -183,18 +162,6 @@ export async function startShareServer({ outDir, port = 0, publish, run = runCom
       } else if (req.method === "POST" && req.url === "/api/reveal") {
         try { await revealVideo(video, run, platform); json(res, 200, { ok: true }); }
         catch (error) { json(res, 200, { ok: false, reason: error.message }); }
-      } else if (req.method === "POST" && req.url === "/api/publish") {
-        if (publishing) { json(res, 409, { ok: false, error: "A public link is already being created. Wait for it to finish." }); return; }
-        publishing = true;
-        try {
-          if (typeof publish !== "function") throw new Error("scripts/lib/publish.mjs is missing. Ask your agent to finish installing the publish command.");
-          const result = await publish({ outDir });
-          publicUrl(result?.url);
-          data.share = { url: result.url, repo: result.repo };
-          json(res, 200, { ok: true, url: result.url });
-        } catch (error) {
-          json(res, 200, { ok: false, error: error.message });
-        } finally { publishing = false; }
       } else {
         json(res, 404, { ok: false, error: "This helper route does not exist." });
       }

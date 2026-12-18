@@ -50,7 +50,7 @@ Before anything is rendered, `scripts/check.mjs` rejects a screenplay that menti
 
 ## Privacy
 
-- Everything runs on your machine. Nothing is uploaded unless you ask for a public link.
+- Everything runs on your machine. Nothing is uploaded. You post the video yourself.
 - The scripts read your prompts only to count them: how many, how long, at what hour, and how many say please or thanks. The text is dropped as it is counted and is never printed or stored.
 - `out/stats.json` holds counts only. `out/private.json` holds the names of your project folders so the checker can reject lines that mention them. Both stay in `out/`, which git ignores.
 - Your agent sees what the scripts print, which is counts. [AGENTS.md](AGENTS.md) tells it not to open your logs itself.
@@ -85,14 +85,11 @@ Known limits: only macOS has been tested. Agents that do not log token usage sho
 
 `scripts/share.mjs` opens a local page with the video, an editable post, and buttons for X and LinkedIn. No site lets a link attach a video, so each button copies the video file to your clipboard and opens that site's composer with the text filled in. You paste the video in, or drag it from its folder, and post.
 
-A public link is optional. `scripts/publish.mjs` creates a repository named `agent-wrapped-<year>` on your own GitHub account and serves it with GitHub Pages, so the link is `https://<you>.github.io/agent-wrapped-<year>/`. It needs the [GitHub CLI](https://cli.github.com). The video and the four numbers on its end card become public. With a link, the Reddit and Hacker News buttons work too.
-
 ## Requirements
 
 - Node 22.19 or newer
 - ffmpeg
 - A network connection for the first render
-- The GitHub CLI, only for a public link
 
 ## Running it by hand
 
@@ -102,7 +99,6 @@ node scripts/collect.mjs --handle @you   # out/stats.json
 node scripts/check.mjs                   # validates the screenplay
 node scripts/render.mjs                  # out/agent-wrapped.mp4
 node scripts/share.mjs                   # opens the share page
-node scripts/publish.mjs                 # shows what a public link would publish
 ```
 
 ## Development

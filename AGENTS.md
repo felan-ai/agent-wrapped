@@ -8,7 +8,7 @@ Follow the steps in order. Run every command from the root of this repo.
 
 - Use only the numbers in `out/stats.json`. Do not open the person's agent logs yourself, and do not invent or round a number.
 - Never put prompt text, file paths, project names, company names or other people's names into the screenplay.
-- Nothing leaves this machine unless the person asks for a public link. Never run `node scripts/publish.mjs --yes` without their yes in this conversation.
+- Nothing leaves this machine. Do not upload the video or the numbers anywhere. The person posts it themselves.
 - Do not edit `out/stats.json` or `out/private.json`. Do not commit or upload anything under `out/`.
 - Do not change the person's logs or settings.
 
@@ -36,7 +36,7 @@ There is nothing to install. The scripts have no dependencies.
 Say this in your own words, briefly:
 
 - The scripts read the local logs of Claude Code, Codex, opencode, pi and Felan and keep only counts.
-- Nothing is uploaded. A public link is optional and comes later.
+- Nothing is uploaded. They post the video themselves if they want to.
 
 Then ask which handle to show in the video. Suggest their GitHub login. "none" is a valid answer. Ask nothing else.
 
@@ -151,7 +151,7 @@ This writes `out/agent-wrapped.mp4` (15 seconds, 1080x1350, with sound) and `out
 node scripts/share.mjs
 ```
 
-It opens a page in the person's browser with the video and the post buttons, prints the page address and the video path, and returns at once. A small helper keeps running on 127.0.0.1 so the buttons can copy the video file to the clipboard. It stops by itself after an hour.
+It opens a page in the person's browser with the video and buttons for X and LinkedIn, prints the page address and the video path, and returns at once. A small helper keeps running on 127.0.0.1 so the buttons can copy the video file to the clipboard. It stops by itself after an hour.
 
 If your environment cannot start background processes or open a browser, run `node scripts/share.mjs --static --no-open` and give the person the path to `out/share.html`.
 
@@ -164,30 +164,8 @@ Tell the person:
 - that each post button fills in the text and copies the video, so they paste the video in and post
 - if you used `--static`: that the page was not opened, where `out/share.html` is, and that they drag the video into the post
 - that you can change the genre or any line: edit `out/screenplay.json`, then run steps 4 to 6 again
-- that a public link is available if they want one
 
 Then stop. Do not post anything yourself.
-
-## Optional: a public link
-
-Only when the person asks for it.
-
-```sh
-node scripts/publish.mjs          # prints exactly what would become public, then exits with code 3
-```
-
-Show them that output. It creates a public repository named `agent-wrapped-<year>` on their own GitHub account and serves it with GitHub Pages. The video and the four numbers on its end card become public. It needs the GitHub CLI, signed in.
-
-If they agree:
-
-```sh
-node scripts/publish.mjs --yes    # prints the link when done
-node scripts/share.mjs            # the page now shows the link, and the Reddit and Hacker News buttons work
-```
-
-They can also press "Create public link" on the share page, which asks them to confirm and does the same thing.
-
-If the repository name is already taken by something this tool did not create, the command refuses and changes nothing. Tell the person.
 
 ## When something fails
 

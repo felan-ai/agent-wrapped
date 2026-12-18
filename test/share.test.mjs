@@ -56,7 +56,6 @@ function rawRequest(url, headers = {}, method = "GET") {
 test("post text matches the film contract and normalizes title bars", () => {
   assert.equal(postText(sample), expected);
   assert.equal(postText({ ...sample, title: "One|Two" }), expected.replace("Unattended", "One Two"));
-  assert.equal(postText(sample, { url: "https://example.test/film" }), expected + "\nhttps://example.test/film");
 });
 
 test("X text stays within 280 with long titles and counts each URL as 23", () => {
@@ -69,30 +68,17 @@ test("X text stays within 280 with long titles and counts each URL as 23", () =>
   assert.ok(xLength(new URL(intents("a".repeat(500))[0].href).searchParams.get("text")) <= 280);
 });
 
-test("every intent encodes the text and all platform URLs have the expected shape", () => {
+test("each intent carries the whole text to the right composer", () => {
   const text = 'One & two? #three\n"four"';
-  const publicLink = "https://example.test/wrapped?a=1&b=2";
-  const list = intents(text, { url: publicLink });
-  assert.deepEqual(list.map(({ id }) => id), ["x", "linkedin", "reddit", "hn"]);
-  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/", "https://www.reddit.com/submit", "https://news.ycombinator.com/submitlink"];
+  const list = intents(text);
+  assert.deepEqual(list.map(({ id }) => id), ["x", "linkedin"]);
+  const origins = ["https://x.com/intent/post", "https://www.linkedin.com/feed/"];
   for (const [index, item] of list.entries()) {
     const url = new URL(item.href);
     assert.equal(url.origin + url.pathname, origins[index]);
-    assert.equal(url.searchParams.get(item.id === "reddit" ? "title" : item.id === "hn" ? "t" : "text"), text);
-    assert.equal(item.needsUrl, false);
+    assert.equal(url.searchParams.get("text"), text);
   }
   assert.equal(new URL(list[1].href).searchParams.get("shareActive"), "true");
-  assert.equal(new URL(list[2].href).searchParams.get("url"), publicLink);
-  assert.equal(new URL(list[3].href).searchParams.get("u"), publicLink);
-  assert.ok(list[0].href.includes(encodeURIComponent(text)));
-});
-
-test("Reddit and Hacker News need a public link", () => {
-  const list = intents("post");
-  for (const id of ["reddit", "hn"]) {
-    assert.equal(list.find((item) => item.id === id).href, null);
-    assert.equal(list.find((item) => item.id === id).needsUrl, true);
-  }
 });
 
 test("GET page embeds safe JSON and a self-contained accessible UI", async (t) => {
@@ -115,7 +101,7 @@ test("GET page embeds safe JSON and a self-contained accessible UI", async (t) =
   assert.match(html, /prefers-reduced-motion/);
   assert.match(response.headers.get("content-security-policy"), /connect-src 'self'/);
   const state = await (await fetch(server.url + "/api/state")).json();
-  assert.deepEqual(state, { share: null, helper: true });
+  assert.deepEqual(state, { helper: true });
 });
 
 test("video supports complete, bounded, open and suffix byte ranges", async (t) => {
@@ -153,7 +139,7 @@ test("poster is optional and available when supplied", async (t) => {
 
 test("Host, token and Origin checks protect every POST before any command runs", async (t) => {
   const server = await helper(t);
-  for (const route of ["copy-video", "reveal", "publish"]) {
+  for (const route of ["copy-video", "reveal"]) {
     assert.equal((await fetch(`${server.url}/api/${route}`, { method: "POST" })).status, 403);
     assert.equal((await server.post(route, { "x-aw-token": "wrong" })).status, 403);
     assert.equal((await server.post(route, { Origin: "https://evil.test" })).status, 403);
@@ -214,63 +200,12 @@ test("clipboard and reveal failures return useful errors without a shell", async
   assert.equal((await (await server.post("reveal")).json()).ok, false);
 });
 
-test("publish passes only the output folder, returns its URL, and updates state", async (t) => {
-  const calls = [];
-  const server = await helper(t, { publish: async (options) => { calls.push(options); return { url: "https://example.test/wrapped/", repo: "person/agent-wrapped-2026" }; } });
-  const response = await fetch(server.url + "/api/publish", {
-    method: "POST", headers: { "x-aw-token": server.token }, body: JSON.stringify({ outDir: "/untrusted", command: "bad" }),
-  });
-  assert.deepEqual(await response.json(), { ok: true, url: "https://example.test/wrapped/" });
-  assert.deepEqual(calls, [{ outDir: server.outDir }]);
-  assert.equal((await (await fetch(server.url + "/api/state")).json()).share.url, "https://example.test/wrapped/");
-});
-
-test("a second publish is refused while the first is running", async (t) => {
-  let release;
-  let started;
-  const entered = new Promise((resolve) => { started = resolve; });
-  const pending = new Promise((resolve) => { release = resolve; });
-  let count = 0;
-  const server = await helper(t, { publish: async () => { count++; started(); await pending; return { url: "https://example.test/" }; } });
-  const first = server.post("publish");
-  await entered;
-  const second = await server.post("publish");
-  assert.equal(second.status, 409);
-  assert.equal((await second.json()).ok, false);
-  release();
-  assert.equal((await (await first).json()).ok, true);
-  assert.equal(count, 1);
-});
-
-test("missing or failed publish stays local and exposes the error", async (t) => {
-  const server = await helper(t);
-  assert.match((await (await server.post("publish")).json()).error, /scripts\/lib\/publish\.mjs is missing/);
-  const failed = await helper(t, { publish: async () => { throw new Error("GitHub is unavailable. Try again later."); } });
-  for (let i = 0; i < 2; i++) {
-    assert.deepEqual(await (await failed.post("publish")).json(), { ok: false, error: "GitHub is unavailable. Try again later." });
-  }
-});
-
-test("share state reads share.json and rejects unsafe public URLs", async (t) => {
-  const server = await helper(t);
-  const share = { url: "https://example.test/", repo: "person/agent-wrapped-2026", published_at: "2026-01-01" };
-  await fs.writeFile(path.join(server.outDir, "share.json"), JSON.stringify(share));
-  assert.deepEqual((await (await fetch(server.url + "/api/state")).json()).share, share);
-  await fs.writeFile(path.join(server.outDir, "share.json"), JSON.stringify({ url: "javascript:alert(1)" }));
-  assert.throws(() => loadShareData(server.outDir), /HTTP or HTTPS/);
-});
-
 test("invalid input files fail with a command to fix them", async (t) => {
   const outDir = await fixture(t);
   await fs.writeFile(path.join(outDir, "film.json"), "not json");
   assert.throws(() => loadShareData(outDir), /Could not read film.json.*node scripts\/render.mjs/);
   await fs.writeFile(path.join(outDir, "film.json"), JSON.stringify({ ...sample, card: null }));
   assert.throws(() => loadShareData(outDir), /Invalid film.json/);
-  await fs.writeFile(path.join(outDir, "film.json"), JSON.stringify(sample));
-  await fs.writeFile(path.join(outDir, "share.json"), "not json");
-  assert.throws(() => loadShareData(outDir), /Could not read share.json.*node scripts\/publish.mjs/);
-  await fs.writeFile(path.join(outDir, "share.json"), JSON.stringify({ url: "not a URL" }));
-  assert.throws(() => loadShareData(outDir), /HTTP or HTTPS/);
 });
 
 test("close is idempotent and stops accepting connections", async (t) => {
@@ -387,8 +322,8 @@ test("CLI default falls back to the static page when its child cannot start", as
   assert.ok(messages.some((text) => text.includes("Using share.html from disk")));
 });
 
-function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = true, reducedMotion = false, blockedTab = false, publishError } = {}) {
-  const data = { film: sample, video: helper ? "video.mp4" : "agent-wrapped.mp4", poster: null, share, token: "fake-token", helper };
+function pageHarness({ helper = true, copyOk = true, textCopyOk = true, blockedTab = false } = {}) {
+  const data = { film: sample, video: helper ? "video.mp4" : "agent-wrapped.mp4", poster: null, token: "fake-token", helper };
   const html = renderSharePage(data);
   class Element {
     constructor() { this.hidden = false; this.disabled = false; this.textContent = ""; this.value = ""; this.children = []; this.events = new Map(); this.attributes = new Map(); }
@@ -412,7 +347,6 @@ function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = 
   const copied = [];
   const context = {
     document: { getElementById: (id) => elements.get(id), createElement: () => new Element() },
-    matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
     navigator: { platform: "MacIntel", clipboard: { writeText: async (text) => {
       if (!textCopyOk) throw new Error("Clipboard denied.");
       copied.push(text);
@@ -423,7 +357,7 @@ function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = 
       assert.match(url, /^\/api\//);
       assert.equal(options.headers["x-aw-token"], "fake-token");
       requests.push(url);
-      const result = url === "/api/copy-video" ? { ok: copyOk } : url === "/api/publish" ? publishError ? { ok: false, error: publishError } : { ok: true, url: "https://example.test/public/" } : { ok: true };
+      const result = url === "/api/copy-video" ? { ok: copyOk } : { ok: true };
       return { ok: true, json: async () => result };
     },
     URL, console,
@@ -436,8 +370,7 @@ function pageHarness({ helper = true, share = null, copyOk = true, textCopyOk = 
 test("page prefill, edits, clipboard and social order work without a real browser", async () => {
   const page = pageHarness();
   assert.equal(page.get("post").value, expected);
-  assert.deepEqual(page.get("platforms").children.map((button) => button.textContent).slice(0, 2), ["X", "LinkedIn"]);
-  assert.equal(page.button("Reddit").disabled, true);
+  assert.deepEqual(page.get("platforms").children.map((button) => button.textContent), ["X", "LinkedIn"]);
   page.get("post").value = "Edited post & a question?";
   await page.get("post").fire("input");
   await page.get("copy-text").fire("click");
@@ -458,55 +391,16 @@ test("page copy failure, static mode and blocked popups keep a manual route", as
   assert.equal(page.get("reveal").hidden, true);
   assert.match(page.get("status").textContent, /\/synthetic\/output\/agent-wrapped\.mp4/);
   assert.equal(page.get("composer").hidden, false);
-  assert.match(page.get("publish-explanation").textContent, /node scripts\/publish\.mjs/);
 });
 
-test("public link needs a second confirming click and enables link-only platforms", async () => {
-  const page = pageHarness();
-  assert.match(page.get("publish-explanation").textContent, /public repo named agent-wrapped-2026/);
-  await page.get("publish").fire("click");
-  assert.deepEqual(page.requests, []);
-  assert.equal(page.get("confirm").hidden, false);
-  await page.get("publish-cancel").fire("click");
-  assert.equal(page.get("confirm").hidden, true);
-  await page.get("publish").fire("click");
-  await page.get("publish-confirm").fire("click");
-  assert.deepEqual(page.requests, ["/api/publish"]);
-  assert.equal(page.get("public-link").href, "https://example.test/public/");
-  assert.equal(page.button("Reddit").disabled, false);
-  assert.equal(page.button("Hacker News").disabled, false);
-  assert.equal(page.get("post").value, postText(sample, { url: "https://example.test/public/" }));
-  const failed = pageHarness({ publishError: "Publishing failed. Retry." });
-  await failed.get("publish").fire("click");
-  await failed.get("publish-confirm").fire("click");
-  assert.equal(failed.get("publish-status").textContent, "Publishing failed. Retry.");
-  assert.equal(failed.get("publish-confirm").disabled, false);
-});
-
-test("an existing public link can be copied without publication and has a manual clipboard fallback", async () => {
-  const share = { url: "https://example.test/public/" };
-  const page = pageHarness({ share });
-  assert.equal(page.get("published").hidden, false);
-  assert.equal(page.get("unpublished").hidden, true);
-  await page.get("copy-link").fire("click");
-  assert.deepEqual(page.copied, [share.url]);
-  assert.deepEqual(page.requests, []);
-  const failed = pageHarness({ share, textCopyOk: false });
-  await failed.get("copy-link").fire("click");
-  assert.match(failed.get("status").textContent, /Select the public link/);
-  assert.equal(failed.get("public-link").focused, true);
+test("a failed text copy selects the post, and reveal goes through the helper", async () => {
+  const failed = pageHarness({ textCopyOk: false });
   await failed.get("copy-text").fire("click");
+  assert.match(failed.get("status").textContent, /Select the text and copy it manually/);
   assert.equal(failed.get("post").selected, true);
-});
-
-test("publication preserves an edited post and reveal uses only the helper", async () => {
   const page = pageHarness();
-  page.get("post").value = "My edited post.";
   await page.get("reveal").fire("click");
-  await page.get("publish").fire("click");
-  await page.get("publish-confirm").fire("click");
-  assert.equal(page.get("post").value, "My edited post.\nhttps://example.test/public/");
-  assert.deepEqual(page.requests, ["/api/reveal", "/api/publish"]);
+  assert.deepEqual(page.requests, ["/api/reveal"]);
 });
 
 test("the video waits for the person to press play, and plays with sound", async () => {
